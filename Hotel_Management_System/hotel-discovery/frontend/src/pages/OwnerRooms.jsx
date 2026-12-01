@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { api, getToken, FALLBACK_IMG } from '../api.js';
+import { api, getToken, FALLBACK_IMG, assetUrl, API } from '../api.js';
 import Loading from '../components/Loading.jsx';
 
 const ROOM_TYPES = ['General', '1 AC', '2 AC', '3 AC'];
@@ -68,7 +68,7 @@ export default function OwnerRooms() {
     fd.append('caption', `${file.name}`);
     try {
       // manual fetch with auth header (no JSON content-type for multipart)
-      const res = await fetch(`/api/rooms/${roomId}/photos`, {
+      const res = await fetch(`${API}/rooms/${roomId}/photos`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${getToken()}` },
         body: fd,
@@ -146,7 +146,7 @@ export default function OwnerRooms() {
             <div className="photo-manage-grid">
               {(r.photos || []).map((p) => (
                 <div key={p.id} className="photo-manage-item">
-                  <img src={p.photo_url} alt="" loading="lazy"
+                  <img src={assetUrl(p.photo_url)} alt="" loading="lazy"
                     onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }} />
                   <button className="photo-del" title="Delete photo"
                     onClick={() => removePhoto(r.id, p.id)}>✕</button>
