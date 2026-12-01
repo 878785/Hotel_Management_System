@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { api, FALLBACK_IMG } from '../api.js';
+import { api, FALLBACK_IMG, assetUrl } from '../api.js';
 import Loading from '../components/Loading.jsx';
 
 export default function OwnerDashboard() {
@@ -41,7 +41,7 @@ export default function OwnerDashboard() {
         {hotels.map((h) => (
           <article key={h.id} className="hotel-card">
             <div className="hotel-photo">
-              <img src={h.photos?.[0]?.photo_url || FALLBACK_IMG} alt={h.hotel_name}
+              <img src={assetUrl(h.photos?.[0]?.photo_url) || FALLBACK_IMG} alt={h.hotel_name}
                 onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }} />
             </div>
             <div className="hotel-body">
