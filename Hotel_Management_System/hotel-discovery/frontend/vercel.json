@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://hotel-management-system-ippc.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://hotel-management-system-ippc.onrender.com/uploads/:path*" }
+  ]
+}
