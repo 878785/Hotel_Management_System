@@ -1,5 +1,13 @@
-// API helper with JWT
-const API = '/api';
+// API helper with JWT — API base configurable via VITE_API_URL (Vercel) or '' (local dev proxy)
+const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+export const API = BASE + '/api';
+
+// Prefix relative asset paths (e.g. /uploads/...) with the API origin in production
+export function assetUrl(u) {
+  if (!u) return u;
+  if (/^(https?:)?\/\//.test(u) || u.startsWith('data:')) return u;
+  return BASE + u;
+}
 
 export function getToken() {
   return localStorage.getItem('token');
