@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { api, getToken, FALLBACK_IMG } from '../api.js';
+import { api, getToken, FALLBACK_IMG, assetUrl } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Loading from '../components/Loading.jsx';
 
@@ -55,7 +55,7 @@ export default function HotelDetail() {
         <div className="photo-strip">
           {hotel.photos.slice(0, 8).map((p) => (
             <button key={p.id} className="photo-thumb" onClick={() => setGallery(p)} title={p.caption || ''}>
-              <img src={p.photo_url} alt={p.caption || 'Room'} loading="lazy"
+              <img src={assetUrl(p.photo_url)} alt={p.caption || 'Room'} loading="lazy"
                 onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }} />
             </button>
           ))}
@@ -70,14 +70,14 @@ export default function HotelDetail() {
             <article key={r.id} className="room-card">
               <div className="room-photos">
                 {photos.length > 0 ? (
-                  <img src={photos[0].photo_url} alt={`${r.room_type} room`} loading="lazy"
+                  <img src={assetUrl(photos[0].photo_url)} alt={`${r.room_type} room`} loading="lazy"
                     onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }} />
                 ) : (
                   <img src={FALLBACK_IMG} alt="No photo" />
                 )}
                 <div className="room-thumbs">
                   {photos.slice(1, 4).map((p) => (
-                    <img key={p.id} src={p.photo_url} alt="" loading="lazy"
+                    <img key={p.id} src={assetUrl(p.photo_url)} alt="" loading="lazy"
                       onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }} onClick={() => setGallery(p)} />
                   ))}
                 </div>
@@ -111,7 +111,7 @@ export default function HotelDetail() {
       {gallery && (
         <div className="modal-backdrop" onClick={() => setGallery(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <img src={gallery.photo_url} alt={gallery.caption || 'Room photo'}
+            <img src={assetUrl(gallery.photo_url)} alt={gallery.caption || 'Room photo'}
               onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }} />
             {gallery.caption && <p className="muted center">{gallery.caption}</p>}
             <button className="btn btn-ghost" onClick={() => setGallery(null)}>✕ Close</button>
