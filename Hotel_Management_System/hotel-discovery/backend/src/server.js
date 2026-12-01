@@ -3,6 +3,8 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const { migrate } = require('./db/migrate');
+const { query } = require('./db');
 
 const app = express();
 
@@ -20,6 +22,16 @@ app.use('/api/bookings', require('./routes/bookings'));
 
 app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now() }));
 
+// DB connectivity check (useful on Render to debug DATABASE_URL)
+app.get('/api/health/db', async (req, res) => {
+  try {
+    const r = await query('SELECT COUNT(*)::int AS hotels FROM hotels');
+    res.json({ ok: true, hotels: r.rows[0].hotels });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
 // 404
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
@@ -33,6 +45,14 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`✔ API server running on http://0.0.0.0:${PORT}`);
-});
+
+// Auto-migrate on boot: create tables if missing, seed demo data if empty.
+// Idempotent — safe on every deploy/restart (Render free tier restarts often).
+migrate()
+  .then(({ seeded }) => console.log(seeded ? '✔ DB migrated + seeded' : '✔ DB migrated (data present)'))
+  .catch((e) => console.error('⚠ DB migrate failed (server still starts):', e.message))
+  .finally(() => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`✔ API server running on http://0.0.0.0:${PORT}`);
+    });
+  });
