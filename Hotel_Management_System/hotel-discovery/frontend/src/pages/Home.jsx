@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { api, FALLBACK_IMG } from '../api.js';
+import { api, FALLBACK_IMG, assetUrl } from '../api.js';
 import Loading from '../components/Loading.jsx';
 
 const ROOM_TYPES = ['General', '1 AC', '2 AC', '3 AC'];
@@ -152,7 +152,7 @@ export default function Home() {
 }
 
 function HotelCard({ hotel: h }) {
-  const photo = h.photos?.[0]?.photo_url || FALLBACK_IMG;
+  const photo = assetUrl(h.photos?.[0]?.photo_url) || FALLBACK_IMG;
   const prices = h.rooms?.map((r) => Number(r.price)) || [];
   const minPrice = prices.length ? Math.min(...prices) : null;
   const types = [...new Set((h.rooms || []).map((r) => r.room_type))];
