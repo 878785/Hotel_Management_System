@@ -1,16 +1,13 @@
 -- ============================================================
 -- Hotel Discovery & Direct Booking - PostgreSQL Schema
--- Run: psql -U hotelapp -d hoteldiscovery -f schema.sql
+-- Idempotent: safe to run multiple times (CREATE TABLE IF NOT EXISTS)
+-- Local dev fresh reset:  npm run db:setup   (drops + recreates + seeds)
+-- Production migrate:     npm run db:migrate (creates if missing, seeds if empty)
+-- Also runs automatically on server boot.
 -- ============================================================
 
-DROP TABLE IF EXISTS bookings CASCADE;
-DROP TABLE IF EXISTS room_photos CASCADE;
-DROP TABLE IF EXISTS rooms CASCADE;
-DROP TABLE IF EXISTS hotels CASCADE;
-DROP TABLE IF EXISTS users CASCADE;
-
 -- 1. Users (customers & hotel owners)
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id            SERIAL PRIMARY KEY,
     name          VARCHAR(100) NOT NULL,
     phone         VARCHAR(20)  NOT NULL UNIQUE,
@@ -22,7 +19,7 @@ CREATE TABLE users (
 );
 
 -- 2. Hotels (registered by owners)
-CREATE TABLE hotels (
+CREATE TABLE IF NOT EXISTS hotels (
     id            SERIAL PRIMARY KEY,
     owner_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     hotel_name    VARCHAR(150) NOT NULL,
@@ -35,11 +32,11 @@ CREATE TABLE hotels (
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_hotels_city ON hotels(city);
-CREATE INDEX idx_hotels_coords ON hotels(latitude, longitude);
+CREATE INDEX IF NOT EXISTS idx_hotels_city ON hotels(city);
+CREATE INDEX IF NOT EXISTS idx_hotels_coords ON hotels(latitude, longitude);
 
 -- 3. Rooms (categories within a hotel)
-CREATE TABLE rooms (
+CREATE TABLE IF NOT EXISTS rooms (
     id              SERIAL PRIMARY KEY,
     hotel_id        INTEGER NOT NULL REFERENCES hotels(id) ON DELETE CASCADE,
     room_type       VARCHAR(20) NOT NULL
@@ -51,11 +48,11 @@ CREATE TABLE rooms (
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_rooms_hotel ON rooms(hotel_id);
-CREATE INDEX idx_rooms_type ON rooms(room_type);
+CREATE INDEX IF NOT EXISTS idx_rooms_hotel ON rooms(hotel_id);
+CREATE INDEX IF NOT EXISTS idx_rooms_type ON rooms(room_type);
 
 -- 4. Room Photos
-CREATE TABLE room_photos (
+CREATE TABLE IF NOT EXISTS room_photos (
     id          SERIAL PRIMARY KEY,
     room_id     INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
     hotel_id    INTEGER NOT NULL REFERENCES hotels(id) ON DELETE CASCADE,
@@ -64,11 +61,11 @@ CREATE TABLE room_photos (
     uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_photos_room ON room_photos(room_id);
-CREATE INDEX idx_photos_hotel ON room_photos(hotel_id);
+CREATE INDEX IF NOT EXISTS idx_photos_room ON room_photos(room_id);
+CREATE INDEX IF NOT EXISTS idx_photos_hotel ON room_photos(hotel_id);
 
 -- 5. Bookings
-CREATE TABLE bookings (
+CREATE TABLE IF NOT EXISTS bookings (
     id             SERIAL PRIMARY KEY,
     customer_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     hotel_id       INTEGER NOT NULL REFERENCES hotels(id) ON DELETE CASCADE,
@@ -86,6 +83,6 @@ CREATE TABLE bookings (
     CONSTRAINT chk_dates CHECK (check_out_date > check_in_date)
 );
 
-CREATE INDEX idx_bookings_customer ON bookings(customer_id);
-CREATE INDEX idx_bookings_hotel ON bookings(hotel_id);
-CREATE INDEX idx_bookings_status ON bookings(status);
+CREATE INDEX IF NOT EXISTS idx_bookings_customer ON bookings(customer_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_hotel ON bookings(hotel_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status);
